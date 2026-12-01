@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uji Coba TKA 2027 - UPT SD Negeri Sobontoro</title>
+<style>
+:root{
+  --navy:#173b63; --blue:#2466a5; --sky:#eaf3fb; --gold:#f0bd55;
+  --green:#23845b; --red:#c94b4b; --ink:#243447; --muted:#6c7b8b;
+  --line:#d9e3ec; --paper:#fff; --bg:#f2f6fa;
+}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(135deg,#edf4fa,#f8fafc 55%,#e8f1f7);color:var(--ink);
+ font-family:"Arial Nova Cond","Arial Narrow",Arial,sans-serif;font-size:11pt;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+.screen{display:none;min-height:100vh;padding:28px 18px}
+.screen.active{display:flex;align-items:center;justify-content:center}
+.panel{width:min(920px,100%);background:var(--paper);border:1px solid #e3ebf2;border-radius:22px;
+ box-shadow:0 18px 55px rgba(28,60,91,.12);padding:clamp(22px,4vw,42px);position:relative}
+.cover{text-align:center;overflow:hidden}
+.cover:before{content:"";position:absolute;inset:0 0 auto;height:9px;background:linear-gradient(90deg,var(--navy),#3b83b9,var(--gold))}
+.logo-wrap{width:112px;height:112px;margin:5px auto 20px;border-radius:50%;background:#f5f8fb;
+ border:1px dashed #a9bdcf;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#73869a;font-size:10pt}
+.logo-wrap img{width:100%;height:100%;object-fit:contain;background:white}
+h1{font-size:clamp(20px,3vw,29px);line-height:1.25;color:var(--navy);margin:0 auto 7px;font-weight:800;letter-spacing:.4px}
+.school{font-size:clamp(17px,2.5vw,23px);font-weight:700;color:#315b7f;margin:0 0 6px}
+.year{font-size:19px;font-weight:800;letter-spacing:3px;color:#c18b26;margin:0 0 28px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,#cbd9e5,transparent);margin:0 auto 25px;max-width:620px}
+.identity{max-width:540px;margin:auto;text-align:left;display:grid;gap:14px}
+.field label{display:block;font-weight:700;color:#35536d;margin:0 0 6px}
+.field input{width:100%;padding:12px 14px;border:1px solid #cbd8e4;border-radius:10px;background:#fbfdff;outline:none}
+.field input:focus{border-color:#4c8fc3;box-shadow:0 0 0 3px #dcecf8}
+.btn{border:0;border-radius:11px;padding:12px 20px;font-weight:700;transition:.15s}
+.btn-primary{background:var(--navy);color:white;box-shadow:0 5px 12px #173b6325}
+.btn-primary:hover{background:#245782;transform:translateY(-1px)}
+.btn-light{background:#edf3f8;color:#31536f;border:1px solid #d6e2ec}
+.btn-outline{background:white;color:#31536f;border:1px solid #b9ccdc}
+.btn-danger{background:#fff0ef;color:#a63d3d;border:1px solid #f1c9c6}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.error{display:none;color:#b33b3b;background:#fff0ef;border:1px solid #f2c9c5;padding:10px 12px;border-radius:9px;font-size:10.5pt}
+.credit{position:absolute;right:22px;bottom:15px;color:#718295;font-size:9pt}
+.logo-note{font-size:9pt;color:#8796a5;margin-top:7px}
+.modal-backdrop{display:none;position:fixed;inset:0;background:rgba(15,34,52,.58);z-index:10;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop.show{display:flex}
+.modal{background:white;width:min(590px,100%);border-radius:20px;padding:28px;box-shadow:0 20px 60px #102a443d}
+.modal h2{margin:0 0 14px;color:var(--navy);font-size:21px}
+.identity-summary{background:#f2f7fb;border-radius:12px;padding:12px 15px;line-height:1.8;margin:14px 0}
+.instructions{padding-left:22px;line-height:1.65}
+.modal-actions{display:flex;justify-content:flex-end;margin-top:20px}
+.exam-panel{width:min(1100px,100%);min-height:calc(100vh - 56px);padding:25px 28px 24px;display:flex;flex-direction:column}
+.exam-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.exam-brand{font-weight:800;color:var(--navy);font-size:14pt}
+.exam-sub{font-size:9.5pt;color:var(--muted);margin-top:4px}
+.right-tools{text-align:right;min-width:220px}
+.timer{font-weight:800;color:#a46d13;background:#fff6df;padding:7px 12px;border-radius:9px;display:inline-block;font-size:12pt}
+.timer.warning{background:#fff0ef;color:#b33b3b}
+.nav{display:flex;justify-content:flex-end;gap:7px;margin-top:10px}
+.nav button{width:34px;height:34px;border-radius:9px;border:1px solid #cbd8e4;background:#f7fafc;color:#50677c;font-weight:800}
+.nav button.current{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 0 0 3px #d9eafa}
+.nav button.done{background:#dff3e8;border-color:#a8d9bd;color:#176b47}
+.nav button.review{background:#fff2d8;border-color:#ecd09a;color:#96650c}
+.legend{font-size:8.5pt;color:#738394;margin-top:6px}
+.legend span{margin-left:8px;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:3px;margin-right:3px}
+.dot.blue{background:var(--blue)}.dot.green{background:#78c59b}.dot.gold{background:#edc56e}.dot.grey{background:#d4dde5}
+.progress{height:6px;background:#edf2f6;border-radius:9px;overflow:hidden;margin:17px 0 20px}
+.progress>div{height:100%;background:linear-gradient(90deg,#2d76ad,#65b3a0);width:0;transition:.2s}
+.question-meta{font-size:9pt;color:#718294;font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:9px}
+.stimulus{font-size:11pt;line-height:1.52;background:#f7fafc;border-left:4px solid #7ba7ca;padding:15px 17px;border-radius:0 11px 11px 0;max-height:280px;overflow:auto}
+.stimulus h3{font-size:13pt;color:var(--navy);text-align:center;margin:0 0 11px}
+.stimulus p{margin:0 0 8px}
+.source{font:italic 8pt Arial,sans-serif;color:#6e7d8b;margin-top:10px}
+.source a{color:#176fc1;text-decoration:underline}
+.prompt{font-size:11pt;line-height:1.5;font-weight:700;margin:20px 0 13px}
+.hint{font-size:10pt;color:#627589;margin:-6px 0 12px}
+.option-list{display:grid;gap:9px}
+.option{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid #d7e1ea;border-radius:11px;background:white;cursor:pointer;line-height:1.45;transition:.12s}
+.option:hover{border-color:#8db2d1;background:#f8fbfe}
+.option.selected{border-color:#4d91c2;background:#edf6fc;box-shadow:0 0 0 2px #dcecf8}
+.choice-mark{flex:0 0 27px;width:27px;height:27px;border:1.5px solid #9db1c2;display:flex;align-items:center;justify-content:center;color:#58748d;font-weight:800;background:white}
+.radio .choice-mark{border-radius:50%;font-size:10pt}
+.check .choice-mark{border-radius:6px;font-size:15pt}
+.option.selected .choice-mark{background:var(--blue);border-color:var(--blue);color:white}
+.category-table{width:100%;border-collapse:collapse;font-size:11pt;margin-top:8px}
+.category-table th,.category-table td{border:1px solid #d5e0e9;padding:11px 10px;text-align:center}
+.category-table th{background:#edf4f9;color:#244b6d}
+.category-table th:first-child,.category-table td:first-child{text-align:left}
+.category-table td:first-child{line-height:1.4}
+.category-table input{position:absolute;opacity:0;pointer-events:none}
+.category-table label{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:1.5px solid #9db1c2;border-radius:7px;cursor:pointer;font-weight:800;color:transparent}
+.category-table label:has(input:checked){background:var(--blue);border-color:var(--blue);color:white}
+.category-table label:has(input:checked)::after{content:"✓"}
+.category-table tr{background:white}
+.exam-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:22px}
+.bottom-left,.bottom-right{display:flex;gap:9px;align-items:center}
+.status-text{font-size:9pt;color:#7a8997}
+.finish-screen{text-align:center}
+.finish-icon{width:82px;height:82px;border-radius:50%;background:#e1f4e9;color:#228454;display:grid;place-items:center;font-size:42px;margin:0 auto 20px}
+.finish-screen h1{font-size:30px}
+.finish-screen p{font-size:13pt;line-height:1.6}
+.score{font-size:clamp(42px,8vw,64px);font-weight:900;color:var(--navy);margin:20px 0 8px}
+.finish-note{font-size:10pt!important;color:#718294}
+@media(max-width:680px){
+ .screen{padding:12px}.panel{border-radius:16px}.credit{position:static;text-align:right;margin-top:20px}
+ .exam-panel{padding:18px 14px;min-height:calc(100vh - 24px)}
+ .exam-top{display:block}.right-tools{text-align:left;margin-top:14px}
+ .nav{justify-content:flex-start}.exam-bottom{flex-wrap:wrap}.bottom-left,.bottom-right{width:100%}
+ .bottom-right{justify-content:flex-end}.stimulus{max-height:245px}
+ .category-table th,.category-table td{padding:8px 5px}
+}
+</style>
+</head>
+<body>
+<section id="startScreen" class="screen active">
+ <div class="panel cover">
+  <div class="logo-wrap" id="logoWrap"><span>LOGO<br>SEKOLAH</span></div>
+  <div class="field" style="max-width:330px;margin:-8px auto 16px;text-align:left">
+   <label for="logoUpload" style="font-size:9pt;color:#718295;font-weight:400">Tambahkan logo sekolah (PNG/JPG)</label>
+   <input id="logoUpload" type="file" accept="image/*" style="padding:7px;background:#fff;font-size:9pt">
+  </div>
+  <h1>UJI COBA TES KEMAMPUAN AKADEMIK (TKA)</h1>
+  <p class="school">UPT SD NEGERI SOBONTORO</p>
+  <p class="year">TAHUN 2027</p>
+  <div class="rule"></div>
+  <div class="identity">
+   <div class="field"><label for="studentName">Nama</label><input id="studentName" autocomplete="name" placeholder="Masukkan nama lengkap"></div>
+   <div class="field"><label for="nisn">NISN</label><input id="nisn" inputmode="numeric" maxlength="20" placeholder="Masukkan NISN"></div>
+   <div class="field"><label for="token">Token</label><input id="token" autocomplete="off" placeholder="Masukkan token ujian"></div>
+   <div id="loginError" class="error" role="alert">Maaf, token yang Anda masukkan salah. Silakan ulangi Kembali.</div>
+   <button class="btn btn-primary" id="enterBtn">Masuk</button>
+  </div>
+  <div class="credit">Dibuat oleh: Alsye Yuniar R.</div>
+ </div>
+</section>
+
+<div id="instructionModal" class="modal-backdrop" role="dialog" aria-modal="true">
+ <div class="modal">
+  <h2>Periksa Identitas dan Petunjuk</h2>
+  <div class="identity-summary" id="identitySummary"></div>
+  <ol class="instructions" type="a">
+   <li>Soal terdiri dari 3 butir soal dengan waktu mengerjakan maksimal 10 menit.</li>
+   <li>Periksa Kembali jawaban Anda. Pastikan Anda menjawab dengan benar.</li>
+  </ol>
+  <p style="font-weight:800;color:#245782;text-align:center;margin:20px 0 0">Selamat mengerjakan!</p>
+  <div class="modal-actions"><button class="btn btn-primary" id="readyBtn">Saya Mengerti, Saya Siap Mengerjakan</button></div>
+ </div>
+</div>
+
+<section id="examScreen" class="screen">
+ <div class="panel exam-panel">
+  <div class="exam-top">
+   <div>
+    <div class="exam-brand">UJI COBA TKA 2027</div>
+    <div class="exam-sub">UPT SD NEGERI SOBONTORO · <span id="examStudent"></span></div>
+   </div>
+   <div class="right-tools">
+    <div class="timer" id="timer">10:00</div>
+    <div class="nav" id="questionNav" aria-label="Navigasi soal"></div>
+    <div class="legend">
+     <span><i class="dot blue"></i>Dibuka</span><span><i class="dot green"></i>Dijawab</span><span><i class="dot gold"></i>Ragu-ragu</span><span><i class="dot grey"></i>Belum</span>
+    </div>
+   </div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+  <main id="questionArea"></main>
+  <div class="exam-bottom">
+   <div class="bottom-left">
+    <button class="btn btn-light" id="skipBtn">Lewati</button>
+    <button class="btn btn-outline" id="doubtBtn">Ragu-ragu</button>
+    <span class="status-text" id="saveStatus">Jawaban tersimpan otomatis.</span>
+   </div>
+   <div class="bottom-right">
+    <button class="btn btn-primary" id="nextBtn">Berikutnya</button>
+    <button class="btn btn-primary" id="finishBtn" style="display:none">Selesai</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="finishScreen" class="screen">
+ <div class="panel finish-screen">
+  <div class="finish-icon">✓</div>
+  <h1>Selamat!</h1>
+  <p>Anda telah menyelesaikan Uji Coba Tes Kemampuan Akademik (TKA).<br>Nilai yang anda dapatkan adalah</p>
+  <div class="score" id="finalScore">0,00</div>
+  <p class="finish-note" id="finishIdentity"></p>
+  <button class="btn btn-primary" onclick="window.location.reload()">Kembali ke Halaman Awal</button>
+ </div>
+</section>
+
+<script>
+const TOKEN = "BERKILAU";
+const durationSeconds = 10 * 60;
+const questions = [
+ {type:"single", title:"Soal Nomor 1", prompt:"Kata manakah yang termasuk kosakata khusus dalam bidang sejarah berdasarkan teks tersebut?",
+  options:[
+   "Daerah, permukiman, dan tumbuhan.",
+   "Watu Tiban, Metu Banyu, dan Kambang Putih.",
+   "Perdagangan, masyarakat, dan Kecamatan Jenu.",
+   "Sungai, rawa, dan pesisir utara Jawa."
+  ], correct:[1]},
+ {type:"multi", title:"Soal Nomor 2", prompt:"Berdasarkan paragraf ketiga, manakah dua pernyataan yang sesuai dengan informasi dalam teks? Pilihlah dua jawaban yang benar!",
+  hint:"Pilih tepat dua jawaban.",
+  options:[
+   "Raden Arya Dandang Wacana dikenal sebagai Kyai Gede Papringan.",
+   "Raden Arya Dandang Wacana membuka hutan menjadi permukiman.",
+   "Raden Arya Dandang Wacana membangun pelabuhan perdagangan."
+  ], correct:[0,1]},
+ {type:"category", title:"Soal Nomor 3", prompt:"Berdasarkan isi teks tersebut, terdapat beberapa pesan yang dapat dijadikan pedoman dalam kehidupan sehari-hari. Tentukan benar atau salah untuk setiap pernyataan berikut berdasarkan amanat yang terkandung dalam teks!",
+  statements:[
+   "Kita perlu menghargai cerita sejarah peninggalan leluhur.",
+   "Kita sebaiknya melupakan legenda daerah yang berkembang dahulu.",
+   "Kita harus menjaga warisan sejarah sebagai kekayaan daerah."
+  ], correct:["B","S","B"]}
+];
+const stimulus = `
+ <h3>Jejak Sejarah di Balik Nama Tuban</h3>
+ <p>Tuban terletak di pesisir utara Jawa. Daerah ini memiliki sejarah panjang. Dahulu, wilayah ini bernama Kambang Putih. Kambang Putih merupakan kawasan pelabuhan. Letaknya strategis bagi jalur perdagangan. Perdagangan berlangsung sejak abad kesebelas. Kegiatan itu berlanjut hingga abad kelima belas.</p>
+ <p>Nama Tuban memiliki beberapa asal-usul. Salah satunya berasal dari legenda Watu Tiban. Dalam bahasa Jawa, watu berarti batu. Kata tiban berarti jatuh. Legenda itu berkembang pada masa Majapahit. Sepasang burung membawa sebuah batu pusaka. Burung tersebut terbang menuju Demak. Batu itu kemudian jatuh di Tuban. Masyarakat menyebut peristiwa itu Watu Tiban. Nama tersebut kemudian berubah menjadi Tuban.</p>
+ <p>Cerita lain berkaitan dengan Metu Banyu. Istilah itu berarti keluar air. Tokohnya bernama Raden Arya Dandang Wacana. Beliau dikenal sebagai Kyai Gede Papringan. Dahulu, wilayah tersebut berupa Hutan Papringan. Beliau membuka hutan menjadi permukiman. Dari tanah muncul sumber air. Airnya jernih, sejuk, dan melimpah. Peristiwa itu melahirkan sebutan Metu Banyu.</p>
+ <p>Ada pula cerita tentang kata tuba. Tuba berarti racun dari tumbuhan. Masyarakat dahulu menggunakannya untuk menangkap ikan. Racun itu digunakan di sungai. Penggunaannya juga terjadi di rawa. Cerita tersebut berkaitan dengan Kecamatan Jenu. Wilayah Jenu berada dekat Tanjung Awar-Awar.</p>
+ <p>Beragam kisah memperkaya sejarah Tuban. Masyarakat perlu menjaga warisan sejarah. Kita harus menghargai cerita leluhur.</p>
+ <div class="source">Sumber: Balai Bahasa Provinsi Jawa Timur, <a href="https://balaibahasajatim.kemendikdasmen.go.id/artikel/asal-usul-penamaan-kabupaten-tuban" target="_blank" rel="noopener">Asal-Usul Penamaan Kabupaten Tuban</a>.</div>
+`;
+let current = 0;
+let answers = [null,null,null];
+let doubtful = [false,false,false];
+let visited = [false,false,false];
+let student = {name:"",nisn:""};
+let remaining = durationSeconds;
+let timerInterval = null;
+const $ = id => document.getElementById(id);
+
+$("logoUpload").addEventListener("change", e=>{
+ const file=e.target.files && e.target.files[0]; if(!file) return;
+ if(!file.type.startsWith("image/")) return;
+ const reader=new FileReader();
+ reader.onload=()=>{$("logoWrap").innerHTML=`<img alt="Logo sekolah" src="${reader.result}">`;};
+ reader.readAsDataURL(file);
+});
+$("enterBtn").addEventListener("click",()=>{
+ const name=$("studentName").value.trim(), nisn=$("nisn").value.trim(), token=$("token").value.trim();
+ $("loginError").style.display="none";
+ if(!name || !nisn || !token){$("loginError").textContent="Lengkapi Nama, NISN, dan token terlebih dahulu.";$("loginError").style.display="block";return;}
+ if(token.toUpperCase()!==TOKEN){$("loginError").textContent="Maaf, token yang Anda masukkan salah. Silakan ulangi Kembali.";$("loginError").style.display="block";$("token").focus();return;}
+ student={name,nisn};
+ $("identitySummary").innerHTML=`<strong>Nama:</strong> ${escapeHtml(name)}<br><strong>NISN:</strong> ${escapeHtml(nisn)}`;
+ $("instructionModal").classList.add("show");
+});
+$("readyBtn").addEventListener("click",()=>{
+ $("instructionModal").classList.remove("show");
+ $("startScreen").classList.remove("active");$("examScreen").classList.add("active");
+ $("examStudent").textContent=student.name;
+ renderQuestion();startTimer();
+});
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active");}
+function renderNav(){
+ $("questionNav").innerHTML=questions.map((q,i)=>{
+  let cls=i===current?"current":(answers[i]!==null?"done":(doubtful[i]?"review":""));
+  return `<button class="${cls}" aria-label="Buka soal ${i+1}" onclick="goTo(${i})">${i+1}</button>`;
+ }).join("");
+}
+function renderQuestion(){
+ visited[current]=true;renderNav();
+ $("progressBar").style.width=`${(answers.filter(a=>a!==null).length/3)*100}%`;
+ const q=questions[current];
+ let body="";
+ if(q.type==="single"||q.type==="multi"){
+  body=`<div class="option-list">${q.options.map((opt,i)=>{
+   const selected=Array.isArray(answers[current])&&answers[current].includes(i);
+   return `<div class="option ${q.type==="single"?"radio":"check"} ${selected?"selected":""}" role="button" tabindex="0" aria-pressed="${selected}" onclick="selectOption(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectOption(${i})">
+    <span class="choice-mark">${q.type==="single"?String.fromCharCode(65+i):(selected?"✓":"")}</span><span>${opt}</span></div>`;
+  }).join("")}</div>`;
+ }else{
+  body=`<table class="category-table"><thead><tr><th>Pernyataan</th><th>Benar</th><th>Salah</th></tr></thead><tbody>
+  ${q.statements.map((s,i)=>`<tr><td>${i+1}. ${s}</td><td><label><input type="radio" name="row${i}" value="B" ${answers[current]?.[i]==="B"?"checked":""} onchange="setCategory(${i},'B')"></label></td><td><label><input type="radio" name="row${i}" value="S" ${answers[current]?.[i]==="S"?"checked":""} onchange="setCategory(${i},'S')"></label></td></tr>`).join("")}
+  </tbody></table>`;
+ }
+ $("questionArea").innerHTML=`
+  <div class="question-meta">${q.title} · ${q.type==="single"?"Pilihan Ganda":q.type==="multi"?"Pilihan Ganda Kompleks (MCMA)":"Kategori Benar-Salah"}</div>
+  <div class="stimulus">${stimulus}</div>
+  <div class="prompt">${q.prompt}</div>
+  ${q.hint?`<div class="hint">${q.hint}</div>`:""}
+  ${body}`;
+ $("skipBtn").disabled=current===2;
+ $("nextBtn").style.display=current===2?"none":"inline-block";
+ $("finishBtn").style.display=current===2?"inline-block":"none";
+ $("doubtBtn").textContent=doubtful[current]?"Hapus Ragu-ragu":"Ragu-ragu";
+ $("saveStatus").textContent=answers[current]===null?"Belum ada jawaban untuk soal ini.":"Jawaban tersimpan otomatis.";
+}
+function selectOption(i){
+ const q=questions[current];
+ if(q.type==="single"){answers[current]=[i];}
+ else{
+  let a=Array.isArray(answers[current])?[...answers[current]]:[];
+  if(a.includes(i))a=a.filter(x=>x!==i);else if(a.length<2)a.push(i);
+  answers[current]=a.length?a:null;
+ }
+ renderQuestion();
+}
+function setCategory(i,val){
+ if(!Array.isArray(answers[current]))answers[current]=[null,null,null];
+ answers[current][i]=val;
+ if(answers[current].every(x=>x===null))answers[current]=null;
+ renderQuestion();
+}
+function goTo(i){current=i;renderQuestion();}
+$("skipBtn").addEventListener("click",()=>{if(current<2){current++;renderQuestion();}});
+$("nextBtn").addEventListener("click",()=>{if(current<2){current++;renderQuestion();}});
+$("doubtBtn").addEventListener("click",()=>{doubtful[current]=!doubtful[current];renderNav();$("doubtBtn").textContent=doubtful[current]?"Hapus Ragu-ragu":"Ragu-ragu";});
+$("finishBtn").addEventListener("click",()=>finishExam(false));
+function startTimer(){
+ updateTimer();
+ timerInterval=setInterval(()=>{remaining--;updateTimer();if(remaining<=0){clearInterval(timerInterval);finishExam(true);}},1000);
+}
+function updateTimer(){
+ const m=Math.floor(remaining/60),s=remaining%60;
+ $("timer").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+ if(remaining<=60)$("timer").classList.add("warning");
+}
+function isCorrect(i){
+ const q=questions[i],a=answers[i];
+ if(!a)return false;
+ if(q.type==="category")return Array.isArray(a)&&a.length===3&&a.every((v,j)=>v===q.correct[j]);
+ if(q.type==="multi")return Array.isArray(a)&&a.length===q.correct.length&&q.correct.every(v=>a.includes(v));
+ return Array.isArray(a)&&a.length===1&&a[0]===q.correct[0];
+}
+function finishExam(auto){
+ if(!auto){
+  const unanswered=answers.filter(a=>a===null).length;
+  if(unanswered>0&&!confirm(`Masih ada ${unanswered} soal yang belum dijawab. Apakah Anda yakin ingin menyelesaikan ujian?`))return;
+  if(!confirm("Apakah Anda yakin ingin mengakhiri ujian dan melihat nilai?"))return;
+ }
+ if(timerInterval)clearInterval(timerInterval);
+ const correctCount=questions.reduce((sum,q,i)=>sum+(isCorrect(i)?1:0),0);
+ const score=(correctCount*100/3).toFixed(2).replace(".",",");
+ $("finalScore").textContent=score;
+ $("finishIdentity").textContent=`Nama: ${student.name} · NISN: ${student.nisn}`;
+ showScreen("finishScreen");
+}
+</script>
+</body>
+</html>
